@@ -1,0 +1,16 @@
+# -- settings. change the model here, never in the code
+llm:
+  model: openai/gpt-oss-120b
+  base_url: https://api.groq.com/openai/v1
+  api_key_env: GROQ_API_KEY
+  temperature: 0
+  # -- pause between calls, to stay under the free rate limit
+  seconds_between_calls: 8
+  max_steps: 8
+
+data_dir: data
+database: warehouse.duckdb
+audit_log: logs/audit.jsonl
+
+# -- the data ends on this date, so agents treat it as "today"
+as_of_date: "2025-11-14"

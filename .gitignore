@@ -1,0 +1,9 @@
+data/*.csv
+*.duckdb
+logs/
+results/
+__pycache__/
+venv/
+_old/
+.env
+llm.env

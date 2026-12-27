@@ -1,0 +1,21 @@
+# -- who can see what. "all" means no limit
+roles:
+  admin:
+    categories: all
+    metrics: all
+    blocked_group_by: []
+
+  electronics_manager:
+    categories: [Electronics]
+    metrics: all
+    blocked_group_by: []
+
+  home_analyst:
+    categories: [Home & Kitchen, Groceries]
+    metrics: all
+    blocked_group_by: [gender]
+
+  marketing:
+    categories: all
+    metrics: [product_views, cart_adds, average_review_rating]
+    blocked_group_by: []

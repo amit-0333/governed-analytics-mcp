@@ -1,0 +1,155 @@
+# -- every business metric is defined ONCE, here
+# -- source: which base query in core/sql_builder.py to use
+# -- sql: the aggregate expression, where: rows that count
+
+metrics:
+  net_order_value:
+    source: sales
+    sql: round(sum(item_total), 2)
+    where: order_status not in ('cancelled', 'returned')
+    description: Value of ordered items, excluding cancelled and returned orders. This is what "revenue" means here.
+    group_by: [category, brand, gender, order_status, month, year]
+    allowed_filters: [category, brand, gender, order_status, month, year]
+    time_column: metric_date
+    owner: Amit Kumar
+    notes: Shipped and processing orders count. Summed from item rows, never from orders.total_amount.
+    synonyms: [revenue, net revenue, sales, net sales]
+
+  gross_order_value:
+    source: sales
+    sql: round(sum(item_total), 2)
+    description: Value of all ordered items, including cancelled and returned orders.
+    group_by: [category, brand, gender, order_status, month, year]
+    allowed_filters: [category, brand, gender, order_status, month, year]
+    time_column: metric_date
+    owner: Amit Kumar
+    notes: Includes money from orders that never completed.
+    synonyms: [gross revenue, gross sales, gmv]
+
+  completed_order_value:
+    source: sales
+    sql: round(sum(item_total), 2)
+    where: order_status = 'completed'
+    description: Value of items in orders with status completed only.
+    group_by: [category, brand, gender, month, year]
+    allowed_filters: [category, brand, gender, month, year]
+    time_column: metric_date
+    owner: Amit Kumar
+    notes: Much smaller than net order value, because shipped and processing are left out.
+    synonyms: [completed revenue, completed sales]
+
+  net_orders:
+    source: sales
+    sql: count(distinct order_id)
+    where: order_status not in ('cancelled', 'returned')
+    description: Number of orders that were not cancelled or returned.
+    group_by: [category, brand, gender, month, year]
+    allowed_filters: [category, brand, gender, month, year]
+    time_column: metric_date
+    owner: Amit Kumar
+    notes: Counted as distinct order ids, so orders with many items count once.
+    synonyms: [valid orders, orders excluding cancelled and returned]
+
+  total_orders:
+    source: sales
+    sql: count(distinct order_id)
+    description: Number of orders placed, any status.
+    group_by: [category, brand, gender, order_status, month, year]
+    allowed_filters: [category, brand, gender, order_status, month, year]
+    time_column: metric_date
+    owner: Amit Kumar
+    notes: Every status counts.
+    synonyms: [all orders, orders placed]
+
+  average_order_value:
+    source: sales
+    sql: round(sum(item_total) / count(distinct order_id), 2)
+    where: order_status not in ('cancelled', 'returned')
+    description: Net order value divided by net orders. With a category filter, only that category's items count.
+    group_by: [category, brand, gender, month, year]
+    allowed_filters: [category, brand, gender, month, year]
+    time_column: metric_date
+    owner: Amit Kumar
+    notes: Not the average of item rows.
+    synonyms: [aov, average basket value, average order size in money]
+
+  units_sold:
+    source: sales
+    sql: sum(quantity)
+    where: order_status not in ('cancelled', 'returned')
+    description: Item quantity, excluding cancelled and returned orders.
+    group_by: [category, brand, gender, month, year]
+    allowed_filters: [category, brand, gender, month, year]
+    time_column: metric_date
+    owner: Amit Kumar
+    notes: Sum of quantity, not a count of item rows.
+    synonyms: [units, quantity sold, items sold]
+
+  buyers:
+    source: sales
+    sql: count(distinct user_id)
+    where: order_status not in ('cancelled', 'returned')
+    description: Distinct customers with at least one net order.
+    group_by: [category, brand, gender, month, year]
+    allowed_filters: [category, brand, gender, month, year]
+    time_column: metric_date
+    owner: Amit Kumar
+    notes: Based on orders. Purchase events are not used because they do not match orders.
+    synonyms: [customers who bought, purchasing customers, unique buyers]
+
+  cancellation_rate:
+    source: sales
+    sql: round(100.0 * count(distinct order_id) filter (where order_status = 'cancelled') / count(distinct order_id), 2)
+    description: Percent of orders placed that were cancelled.
+    group_by: [category, brand, gender, month, year]
+    allowed_filters: [category, brand, gender, month, year]
+    time_column: metric_date
+    owner: Amit Kumar
+    notes: Denominator is all orders placed.
+    synonyms: [cancel rate, share of cancelled orders]
+
+  return_rate:
+    source: sales
+    sql: round(100.0 * count(distinct order_id) filter (where order_status = 'returned') / count(distinct order_id), 2)
+    description: Percent of orders placed that were returned.
+    group_by: [category, brand, gender, month, year]
+    allowed_filters: [category, brand, gender, month, year]
+    time_column: metric_date
+    owner: Amit Kumar
+    notes: Denominator is all orders placed.
+    synonyms: [returns rate, share of returned orders]
+
+  product_views:
+    source: activity
+    sql: count(*)
+    where: event_type = 'view'
+    description: Number of product view events. Browsing data, not sales.
+    group_by: [category, brand, gender, month, year]
+    allowed_filters: [category, brand, gender, month, year]
+    time_column: metric_date
+    owner: Amit Kumar
+    notes: Events table only.
+    synonyms: [views, product page views]
+
+  cart_adds:
+    source: activity
+    sql: count(*)
+    where: event_type = 'cart'
+    description: Number of add-to-cart events. Browsing data, not sales.
+    group_by: [category, brand, gender, month, year]
+    allowed_filters: [category, brand, gender, month, year]
+    time_column: metric_date
+    owner: Amit Kumar
+    notes: Events table only.
+    synonyms: [add to cart, cart events, additions to cart]
+
+  average_review_rating:
+    source: feedback
+    sql: round(avg(rating), 2)
+    description: Mean star rating from the reviews table (not the rating column of products).
+    group_by: [category, brand, gender, month, year]
+    allowed_filters: [category, brand, gender, month, year]
+    time_column: metric_date
+    owner: Amit Kumar
+    notes: Reviews on cancelled orders also exist in this data and are included.
+    synonyms: [review score, average stars, customer rating]
